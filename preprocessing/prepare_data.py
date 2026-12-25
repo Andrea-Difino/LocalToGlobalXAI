@@ -1,8 +1,12 @@
 from pathlib import Path
+from typing import Any
 
 import pandas as pd
 
 from data.dataset import Dataset
+
+from .recipe import build_adult_preprocessor
+from .runner import SplitConfig, TabularPreprocessor
 
 
 def data_cleaning() -> None:
@@ -33,14 +37,17 @@ def data_cleaning() -> None:
 
 
 
-def pre_processing() -> None:
+def pre_processing(config: dict[str, Any]) -> None:
     dataset = pd.read_csv(Path("./artifacts/dataset/adult_census_cleaned.csv"))
-    print(dataset.head())
-    ...
 
+    runner = TabularPreprocessor(
+        transformer=build_adult_preprocessor(),
+        config=SplitConfig(target_col="target", test_size=0.2, random_state=config["seed"], stratify=True)
+    )
+    processed = runner.fit_transform(dataset)
+    print(processed.X_train)
 
 
 
 if __name__ == "__main__":
     data_cleaning()
-    pre_processing()

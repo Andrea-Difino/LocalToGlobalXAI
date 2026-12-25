@@ -2,6 +2,7 @@ import numpy as np
 import torch
 
 from config import ConfigManager
+from preprocessing.prepare_data import pre_processing
 
 
 def main():
@@ -16,8 +17,7 @@ def main():
     if device == 'cuda':
         torch.cuda.manual_seed_all(seed)
 
-    print(config['seed'])
-    print(config['device'])
+    pre_processing(config=config)
 
 if __name__ == "__main__":
     main()
