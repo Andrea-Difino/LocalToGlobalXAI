@@ -1,12 +1,14 @@
 from pathlib import Path
-from typing import Any
 
 import pandas as pd
 
-from data.dataset import Dataset
-
-from .recipe import build_adult_preprocessor
-from .runner import SplitConfig, TabularPreprocessor
+from local_to_global_xai.config import AppConfig
+from local_to_global_xai.data.dataset import Dataset
+from local_to_global_xai.data.pre_processing.recipes import build_adult_preprocessor
+from local_to_global_xai.data.pre_processing.runner import (
+    SplitConfig,
+    TabularPreprocessor,
+)
 
 
 def data_cleaning() -> None:
@@ -31,18 +33,18 @@ def data_cleaning() -> None:
         )
     )
 
-    output_path = Path("./artifacts/dataset/adult_census_cleaned.csv")
+    output_path = Path("./artifacts/datasets/adult_census_cleaned.csv")
     output_path.parent.mkdir(parents=True, exist_ok=True)
     dataset.to_csv(output_path, index=False)
 
 
 
-def pre_processing(config: dict[str, Any]) -> None:
-    dataset = pd.read_csv(Path("./artifacts/dataset/adult_census_cleaned.csv"))
+def pre_processing(config: AppConfig) -> None:
+    dataset = pd.read_csv(Path("./artifacts/datasets/adult_census_cleaned.csv"))
 
     runner = TabularPreprocessor(
         transformer=build_adult_preprocessor(),
-        config=SplitConfig(target_col="target", test_size=0.2, random_state=config["seed"], stratify=True)
+        config=SplitConfig(target_col="target", test_size=0.2, random_state=config.seed, stratify=True)
     )
     processed = runner.fit_transform(dataset)
     print(processed.X_train)

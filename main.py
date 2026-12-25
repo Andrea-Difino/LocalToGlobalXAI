@@ -1,21 +1,12 @@
-import numpy as np
-import torch
-
-from config import ConfigManager
-from preprocessing.prepare_data import pre_processing
+from local_to_global_xai.config import AppConfig, seed_everything
+from scripts.prepare_data import pre_processing
 
 
 def main():
-    ConfigManager.generate_config()
-    config = ConfigManager.read_config()
+    config = AppConfig()
+    device = config.resolve_device()
 
-    seed = config['seed']
-    device = config['device']
-
-    torch.manual_seed(seed)
-    np.random.seed(seed)
-    if device == 'cuda':
-        torch.cuda.manual_seed_all(seed)
+    seed_everything(config.seed, device)
 
     pre_processing(config=config)
 
