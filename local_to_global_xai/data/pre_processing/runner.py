@@ -6,6 +6,11 @@ from sklearn.base import clone
 from sklearn.compose import ColumnTransformer
 from sklearn.model_selection import train_test_split
 
+from local_to_global_xai.data.pre_processing.feature_map import (
+    build_feature_reaggregation_map,
+)
+from local_to_global_xai.data.pre_processing.io import PreparedDataset
+
 
 @dataclass(frozen=True, slots=True)
 class SplitConfig:
@@ -14,17 +19,6 @@ class SplitConfig:
     random_state: int = 42
     stratify: bool = True
     target_dtype: str | None = None
-
-@dataclass(frozen=True, slots=True)
-class ProcessedDataset:
-    X_train: np.ndarray
-    X_val: np.ndarray
-    X_test: np.ndarray
-    y_train: np.ndarray
-    y_val: np.ndarray
-    y_test: np.ndarray
-    feature_names: tuple[str, ...]
-    transformer: ColumnTransformer
 
 class TabularPreprocessor:
 
@@ -54,7 +48,7 @@ class TabularPreprocessor:
 
         return X_train, X_val, X_test, y_train, y_val, y_test
 
-    def fit_transform(self, df: pd.DataFrame) -> ProcessedDataset:
+    def fit_transform(self, df: pd.DataFrame) -> PreparedDataset:
         X_train, X_val, X_test, y_train, y_val, y_test = self._split(df)
 
         transformer = clone(self._base_transformer)
@@ -64,21 +58,20 @@ class TabularPreprocessor:
         X_test_proc = transformer.transform(X_test)
         self._fitted_transformer = transformer
 
+        feature_map = build_feature_reaggregation_map(transformer)
+
         y_train_arr = self._convert_target(y_train)
         y_val_arr = self._convert_target(y_val)
         y_test_arr = self._convert_target(y_test)
 
-        feature_names = tuple(str(name) for name in transformer.get_feature_names_out())
-
-        return ProcessedDataset(
+        return PreparedDataset(
             X_train=X_train_proc,
             X_val=X_val_proc,
             X_test=X_test_proc,
             y_train=y_train_arr,
             y_val=y_val_arr,
             y_test=y_test_arr,
-            feature_names=feature_names,
-            transformer=transformer
+            feature_map=feature_map
         )
 
     #def transform(self, X_new: pd.DataFrame) -> np.ndarray:

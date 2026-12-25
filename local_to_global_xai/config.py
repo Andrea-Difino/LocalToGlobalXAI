@@ -1,5 +1,6 @@
 import random
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Literal
 
 import numpy as np
@@ -12,6 +13,7 @@ class AppConfig:
 
     seed: int = 42
     device_mode: DeviceMode = "auto"
+    artifacts_dir: Path = Path("artifacts/")
 
     def resolve_device(self) -> str:
         import torch
