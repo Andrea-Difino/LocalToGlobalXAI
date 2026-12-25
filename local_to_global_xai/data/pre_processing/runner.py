@@ -81,13 +81,13 @@ class TabularPreprocessor:
             transformer=transformer
         )
 
-    def transform(self, X_new: pd.DataFrame) -> np.ndarray:
-        if self._fitted_transformer is None:
-            raise RuntimeError(
-                "Call fit_transform() before invoking transform()"
-            )
-        raw = self._fitted_transformer.transform(X_new)
-        return np.asarray(raw, dtype="float32")
+    #def transform(self, X_new: pd.DataFrame) -> np.ndarray:
+    #    if self._fitted_transformer is None:
+    #       raise RuntimeError(
+    #           "Call fit_transform() before invoking transform()"
+    #        )
+    #    raw = self._fitted_transformer.transform(X_new)
+    #    return np.asarray(raw, dtype="float32")
 
     def _convert_target(self, target: pd.Series) -> np.ndarray:
         if self.config.target_dtype is not None:
