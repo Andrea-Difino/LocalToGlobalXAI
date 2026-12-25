@@ -41,11 +41,11 @@ class TabularPreprocessor:
                 f"Target column {self.config.target_col} not found in the DataFrame"
             )
 
-        X = df.drop(columns=[self.config.target_col])
+        x = df.drop(columns=[self.config.target_col])
         y = df[self.config.target_col]
 
         X_train, X_val_test, y_train, y_val_test = train_test_split(
-            X, y, test_size=0.2, stratify=y, random_state=self.config.random_state
+            x, y, test_size=0.2, stratify=y, random_state=self.config.random_state
         )
 
         X_val, X_test, y_val, y_test = train_test_split(

@@ -27,9 +27,7 @@ def build_adult_preprocessor() -> ColumnTransformer:
                 make_categorical_pipeline(min_frequency=80),
                 country_col,
             ),
-        ],
-        remainder="drop",
-        verbose_feature_names_out=False,
+        ]
     )
 
 def build_second_dataset_preprocessor() -> ColumnTransformer:

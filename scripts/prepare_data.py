@@ -47,7 +47,8 @@ def pre_processing(config: AppConfig) -> None:
         config=SplitConfig(target_col="target", test_size=0.2, random_state=config.seed, stratify=True)
     )
     processed = runner.fit_transform(dataset)
-    print(processed.X_train)
+    print(processed.feature_names)
+    print(f"Shape train: {processed.X_train.shape} | Shape val: {processed.X_val.shape} | Shape test: {processed.X_test.shape}")
 
 
 

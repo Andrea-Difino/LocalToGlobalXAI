@@ -1,8 +1,6 @@
 import random
-import tomllib
 from dataclasses import dataclass
-from pathlib import Path
-from typing import Literal, Self
+from typing import Literal
 
 import numpy as np
 
@@ -12,9 +10,8 @@ DeviceMode = Literal["auto", "cuda", "cpu"]
 @dataclass(frozen=True, slots=True)
 class AppConfig:
 
-    seed: int = 45
+    seed: int = 42
     device_mode: DeviceMode = "auto"
-    artifacts_dir: Path = Path("artifacts")
 
     def resolve_device(self) -> str:
         import torch
