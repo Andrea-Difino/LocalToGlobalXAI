@@ -1,23 +1,46 @@
+from pathlib import Path
+
+import pandas as pd
+
 from data.dataset import Dataset
 
 
-def main() -> None:
+def data_cleaning() -> None:
     adult_census_data = Dataset("adult.csv", "uciml/adult-census-income")
-    dataset = adult_census_data.dataset
 
-    dataset = adult_census_data.remove_features(["fnlwgt","education"])
-    dataset = adult_census_data.rename_columns({
-        "income": "target"
-    })
+    dataset = (
+        adult_census_data.dataset
+        .pipe(Dataset.remove_features, features_to_remove=["fnlwgt", "education"])
+        .pipe(Dataset.rename_columns, rename_mapping={"income": "target"})
+    )
 
-    print("===TARGET DISTRIBUTION===\n",dataset.value_counts("target", normalize=True)) # type: ignore
+    print("===TARGET DISTRIBUTION===\n", dataset["target"].value_counts(normalize=False))
+    #Dataset.plot_distribution(dataset)
+
+    dataset = (
+        dataset
+        .pipe(Dataset.transform_target_to_binary, threshold_value = ">50K")
+        .pipe(
+            Dataset.replace_with_nan, 
+            columns_names = ['occupation', "workclass", "native.country"], 
+            value_to_replace="?"
+        )
+    )
+
+    output_path = Path("./artifacts/dataset/adult_census_cleaned.csv")
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    dataset.to_csv(output_path, index=False)
 
 
-    dataset.to_csv("./artifacts/dataset/adult_census_cleaned.csv")
-    
+
+def pre_processing() -> None:
+    dataset = pd.read_csv(Path("./artifacts/dataset/adult_census_cleaned.csv"))
+    print(dataset.head())
+    ...
 
 
 
 
 if __name__ == "__main__":
-    main()
+    data_cleaning()
+    pre_processing()
