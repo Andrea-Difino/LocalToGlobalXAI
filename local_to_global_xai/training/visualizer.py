@@ -1,4 +1,5 @@
 import matplotlib.pyplot as plt
+import numpy as np
 from sklearn.metrics import (
     classification_report,
     roc_auc_score,
@@ -8,7 +9,7 @@ from sklearn.metrics import (
 class TrainVisualizer:
 
     @staticmethod
-    def print_report(test_loss, y_true, y_pred, y_probs):
+    def print_report(test_loss: float, y_true: np.ndarray, y_pred: np.ndarray, y_probs: np.ndarray):
         test_acc = (y_true == y_pred).mean()
         test_auc = roc_auc_score(y_true, y_probs)
                 
