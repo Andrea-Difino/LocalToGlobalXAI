@@ -48,8 +48,8 @@ class FeatureReaggregationMap:
     
     def format_summary(self) -> str:
         lines = [
-            (f"Colonne preprocessate: {self.n_proc_features} "
-            f"-> Feature aggregate: {self.n_orig_features}\n")
+            (f"Preprocessed columns: {self.n_proc_features} "
+            f"-> Aggregate features: {self.n_orig_features}\n")
         ]
         for feat in self.orig_feature_order:
             idxs = self.feature_idx_map[feat]

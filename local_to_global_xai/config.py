@@ -5,28 +5,19 @@ from typing import Literal
 
 import numpy as np
 
-DeviceMode = Literal["auto", "cuda", "cpu"]
+Device = Literal["cuda", "cpu"]
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(slots=True)
 class AppConfig:
 
     seed: int = 42
-    device_mode: DeviceMode = "auto"
+    device: Device = "cpu"
     artifacts_dir: Path = Path("artifacts/")
 
-    def resolve_device(self) -> str:
+    def resolve_device(self) -> None:
         import torch
-
-        if self.device_mode == "auto":
-            return "cuda" if torch.cuda.is_available() else "cpu"
-
-        if self.device_mode.startswith("cuda") and not torch.cuda.is_available():
-            raise RuntimeError(
-                f"Hai richiesto '{self.device_mode}', ma CUDA non è disponibile. "
-                "Imposta device_mode='auto' oppure 'cpu'."
-            )
-        return self.device_mode
+        self.device = "cuda" if torch.cuda.is_available() else "cpu"
 
 
 def seed_everything(seed: int, device: str) -> None:

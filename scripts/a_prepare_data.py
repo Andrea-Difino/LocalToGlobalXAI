@@ -4,7 +4,9 @@ import pandas as pd
 
 from local_to_global_xai.config import AppConfig
 from local_to_global_xai.data.dataset import Dataset
-from local_to_global_xai.data.pre_processing.io import save_prepared_dataset, PreparedDataset
+from local_to_global_xai.data.pre_processing.io import (
+    save_prepared_dataset,
+)
 from local_to_global_xai.data.pre_processing.recipes import build_adult_preprocessor
 from local_to_global_xai.data.pre_processing.runner import (
     SplitConfig,

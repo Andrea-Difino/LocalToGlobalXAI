@@ -1,14 +1,18 @@
-from local_to_global_xai.config import AppConfig, seed_everything
-from scripts.prepare_data import pre_processing
+from local_to_global_xai.config import AppConfig
+from scripts.a_prepare_data import pre_processing
+from scripts.b_train_model import train_model
+from scripts.c_compute_attributions import compute_att
 
 
 def main():
     config = AppConfig()
-    device = config.resolve_device()
+    config.resolve_device()
 
-    seed_everything(config.seed, device)
+    #pre_processing(config=config)
+    #train_model(config=config)
+    compute_att(config=config)
 
-    pre_processing(config=config)
+
 
 if __name__ == "__main__":
     main()
