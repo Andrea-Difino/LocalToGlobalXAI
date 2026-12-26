@@ -42,15 +42,18 @@ def data_cleaning() -> None:
 
 
 
-def pre_processing(config: AppConfig) -> None:
+def pre_processing(config: AppConfig, needs_cleaning: bool = False) -> None:
+    if needs_cleaning:
+        data_cleaning()
+
     dataset = pd.read_csv(Path("./artifacts/datasets/adult_census_cleaned.csv"))
 
-    processed = TabularPreprocessor(
+    processed, X_test_df = TabularPreprocessor(
         transformer=build_adult_preprocessor(),
         config=SplitConfig(target_col="target", test_size=0.2, random_state=config.seed, stratify=True)
     ).fit_transform(dataset)
 
-    save_prepared_dataset(processed, config.artifacts_dir / "datasets" / "processed" / "adult")
+    save_prepared_dataset(processed, X_test_df, config.artifacts_dir / "datasets" / "processed" / "adult")
 
     print(f"Shape train: {processed.X_train.shape} | Shape val: {processed.X_val.shape} | Shape test: {processed.X_test.shape}")
 

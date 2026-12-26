@@ -8,7 +8,7 @@ def main():
     config = AppConfig()
     config.resolve_device()
 
-    #pre_processing(config=config)
+    #pre_processing(config=config, needs_cleaning=True)
     #train_model(config=config)
     compute_att(config=config)
 

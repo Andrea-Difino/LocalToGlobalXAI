@@ -9,7 +9,7 @@ from sklearn.model_selection import train_test_split
 from local_to_global_xai.data.pre_processing.feature_map import (
     build_feature_reaggregation_map,
 )
-from local_to_global_xai.data.pre_processing.io import PreparedDataset
+from local_to_global_xai.data.pre_processing.io import PreparedDataset, normalize_index
 
 
 @dataclass(frozen=True, slots=True)
@@ -19,6 +19,7 @@ class SplitConfig:
     random_state: int = 42
     stratify: bool = True
     target_dtype: str | None = None
+
 
 class TabularPreprocessor:
 
@@ -48,7 +49,7 @@ class TabularPreprocessor:
 
         return X_train, X_val, X_test, y_train, y_val, y_test
 
-    def fit_transform(self, df: pd.DataFrame) -> PreparedDataset:
+    def fit_transform(self, df: pd.DataFrame) -> tuple[PreparedDataset, pd.DataFrame]:
         X_train, X_val, X_test, y_train, y_val, y_test = self._split(df)
 
         transformer = clone(self._base_transformer)
@@ -64,15 +65,18 @@ class TabularPreprocessor:
         y_val_arr = self._convert_target(y_val)
         y_test_arr = self._convert_target(y_test)
 
-        return PreparedDataset(
+        prepared = PreparedDataset(
             X_train=X_train_proc,
             X_val=X_val_proc,
             X_test=X_test_proc,
             y_train=y_train_arr,
             y_val=y_val_arr,
             y_test=y_test_arr,
+            test_orig_idx=normalize_index(X_test.index),
             feature_map=feature_map
         )
+        
+        return prepared, X_test.copy()
 
     #def transform(self, X_new: pd.DataFrame) -> np.ndarray:
     #    if self._fitted_transformer is None:
