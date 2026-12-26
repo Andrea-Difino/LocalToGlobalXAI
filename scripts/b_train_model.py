@@ -33,3 +33,5 @@ def train_model(config: AppConfig):
     test_loss, y_true, y_pred, y_probs = trainer.predict_on_loader(test_loader)
 
     TrainVisualizer.print_report(test_loss, y_true, y_pred, y_probs)
+    TrainVisualizer.plot_training_curves(history)
+    TrainVisualizer.plot_confusion_matrices(y_true, y_pred)
