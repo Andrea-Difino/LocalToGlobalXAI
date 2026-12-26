@@ -2,10 +2,6 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from sklearn.metrics import (
-    classification_report,
-    roc_auc_score,
-)
 from torch.utils.data import DataLoader, TensorDataset
 
 from local_to_global_xai.config import Device
@@ -162,12 +158,3 @@ class Trainer:
 
         self.model.load_state_dict(best_state_dict)
         return history
-
-    def print_results(self, test_loss, y_true, y_pred, y_probs) -> None:
-        test_acc = (y_true == y_pred).mean()
-        test_auc = roc_auc_score(y_true, y_probs)
-        
-        print("\n" + "=" * 60)
-        print(f"RISULTATI TEST SET -> Loss: {test_loss:.4f} | Accuracy: {test_acc:.4f} | ROC-AUC (OvR): {test_auc:.4f}")
-        print("=" * 60)
-        print(classification_report(y_true, y_pred, digits=4))

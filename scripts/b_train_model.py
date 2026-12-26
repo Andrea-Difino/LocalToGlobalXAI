@@ -5,6 +5,7 @@ from local_to_global_xai.config import AppConfig, seed_everything
 from local_to_global_xai.data.pre_processing.io import load_prepared_dataset
 from local_to_global_xai.models.neural_net import NN, NNConfig
 from local_to_global_xai.training.trainer import Trainer
+from local_to_global_xai.training.visualizer import TrainVisualizer
 
 
 def train_model(config: AppConfig):
@@ -27,7 +28,8 @@ def train_model(config: AppConfig):
     optimizer = AdamW(model.parameters(), lr=1e-3, weight_decay=1e-4)
 
     trainer = Trainer(model, config.device, criterion, optimizer, config.artifacts_dir / "models" / "adult" / "best_model.pt")
-    trainer.train_and_validate(train_loader, val_loader, 150, patience=7)
+    history = trainer.train_and_validate(train_loader, val_loader, 150, patience=7)
 
     test_loss, y_true, y_pred, y_probs = trainer.predict_on_loader(test_loader)
-    trainer.print_results(test_loss, y_true, y_pred, y_probs)
+
+    TrainVisualizer.print_report(test_loss, y_true, y_pred, y_probs)
